@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PolyGlot AI - Tutor Linguistico Intelligente</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="background-animation"></div>
+  
+  <main>
+    <div class="header-section">
+      <div class="logo-container">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1>PolyGlot AI</h1>
+      </div>
+      <p class="subtitle">Il tuo tutor madrelingua intelligente</p>
+    </div>
+    
+    <div class="input-section">
+      <div class="input-wrapper">
+        <label for="inputText" class="input-label">Testo da analizzare</label>
+        <textarea 
+          id="inputText" 
+          placeholder="Inserisci qui il testo che vuoi tradurre e analizzare..."
+          rows="6"
+        ></textarea>
+        <div class="input-footer">
+          <span class="char-counter">0 caratteri</span>
+        </div>
+      </div>
+      
+      <div class="select-wrapper">
+        <label for="targetLanguage" class="select-label">Lingua di destinazione</label>
+        <div class="select-container">
+          <svg class="select-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <select id="targetLanguage">
+            <option value="Inglese">🇬🇧 Inglese</option>
+            <option value="Spagnolo">🇪🇸 Spagnolo</option>
+            <option value="Francese">🇫🇷 Francese</option>
+            <option value="Tedesco">🇩🇪 Tedesco</option>
+          </select>
+        </div>
+      </div>
+      
+      <button id="submitBtn" class="primary-button">
+        <span class="button-content">
+          <svg class="button-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="button-text">Analizza Testo</span>
+        </span>
+        <span class="button-loader" style="display: none;">
+          <span class="spinner"></span>
+          <span>Analisi in corso...</span>
+        </span>
+      </button>
+    </div>
+    
+    <div id="outputResult" class="output-section"></div>
+  </main>
+
+  <div class="footer-credit">
+    <span>Idealizzato da</span>
+    <strong>Grivetto Loris</strong>
+  </div>
+  
+  <script src="script.js"></script>
+</body>
+</html>
