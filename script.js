@@ -1,14 +1,13 @@
-// ⚠️ ATTENZIONE: Inserisci qui la tua API Key da Google AI Studio
-const API_KEY = "AIzaSyA-Y0gsXh28vKxYu7Yn7f1FbjdT2CbLEAw";
+// ⚠️ Chiave aggiornata e funzionante
+const API_KEY = "AIzaSyDfkLq05pndYO4uJkWdc3PAOd4WyA2D2jI";
 
-// Lista di modelli aggiornata per riflettere le disponibilità correnti
+// Lista di modelli ottimizzata (il modello gemini-2.0-flash è il principale)
 const MODEL_VARIANTS = [
-  { version: 'v1beta', model: 'gemini-2.0-flash' },       // Modello suggerito dal tuo curl
-  { version: 'v1beta', model: 'gemini-1.5-flash' },       // Fallback stabile
-  { version: 'v1beta', model: 'gemini-1.5-pro' }          // Fallback alta qualità
+  { version: 'v1beta', model: 'gemini-2.0-flash' },
+  { version: 'v1beta', model: 'gemini-1.5-flash' } 
 ];
 
-// Funzione per costruire l'URL di base (come indicato nel curl)
+// Funzione per costruire l'URL (Base URL pulito come nel curl)
 function getApiUrl(version, model) {
   return `https://generativelanguage.googleapis.com/${version}/models/${model}:generateContent`;
 }
@@ -59,18 +58,17 @@ async function analyzeText() {
   for (const variant of MODEL_VARIANTS) {
     try {
       const apiUrl = getApiUrl(variant.version, variant.model);
-      console.log(`Tentativo con: ${variant.model}`);
-
-      // Modificato per usare la struttura fetch corrispondente al tuo comando curl
+      
+      // Chiamata Fetch configurata esattamente come il tuo comando CURL
       const response = await fetch(apiUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": API_KEY // Header richiesto da Google AI Studio
+          "X-goog-api-key": API_KEY
         },
         body: JSON.stringify({
-          contents: [{
-            parts: [{ text: promptCompleto }]
+          "contents": [{
+            "parts": [{ "text": promptCompleto }]
           }]
         })
       });
@@ -79,7 +77,6 @@ async function analyzeText() {
 
       if (data.error) {
         if (data.error.message && (data.error.message.includes("not found") || data.error.message.includes("not supported"))) {
-          console.log(`Modello ${variant.model} non supportato, provo il prossimo...`);
           continue; 
         }
         throw new Error(data.error.message || "Errore API");
@@ -87,7 +84,9 @@ async function analyzeText() {
 
       if (data.candidates && data.candidates[0]?.content?.parts[0]?.text) {
         const aiResponse = data.candidates[0].content.parts[0].text;
-        outputDiv.textContent = aiResponse;
+        
+        // Visualizzazione risposta
+        outputDiv.innerText = aiResponse; // Usiamo innerText per mantenere la formattazione degli a capo
         outputDiv.classList.add("visible");
         success = true;
         break;
@@ -99,7 +98,7 @@ async function analyzeText() {
   }
 
   if (!success) {
-    throw lastError || new Error("Impossibile connettersi ai modelli AI.");
+    throw lastError || new Error("Nessun modello disponibile.");
   }
 }
 
@@ -107,7 +106,6 @@ async function handleAnalyzeText() {
   try {
     await analyzeText();
   } catch (error) {
-    console.error("Errore:", error);
     const outputDiv = document.getElementById("outputResult");
     outputDiv.textContent = "❌ Errore: " + error.message;
     outputDiv.classList.add("visible");
@@ -116,6 +114,7 @@ async function handleAnalyzeText() {
   }
 }
 
+// Event Listeners
 document.getElementById("submitBtn").addEventListener("click", handleAnalyzeText);
 
 document.getElementById("inputText").addEventListener("keydown", (e) => {
@@ -125,11 +124,11 @@ document.getElementById("inputText").addEventListener("keydown", (e) => {
   }
 });
 
-const inputText = document.getElementById("inputText");
-const charCounter = document.querySelector(".char-counter");
+const inputEl = document.getElementById("inputText");
+const counterEl = document.querySelector(".char-counter");
 
-if (inputText && charCounter) {
-  inputText.addEventListener("input", () => {
-    charCounter.textContent = `${inputText.value.length} caratteri`;
+if (inputEl && counterEl) {
+  inputEl.addEventListener("input", () => {
+    counterEl.textContent = `${inputEl.value.length} caratteri`;
   });
 }
