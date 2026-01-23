@@ -1,24 +1,18 @@
 // ⚠️ ATTENZIONE: Inserisci qui la tua API Key da Google AI Studio
-// https://aistudio.google.com/app/apikey
-const API_KEY = "AIzaSyA-Y0gsXh28vKxYu7Yn7f1FbjdT2CbLEAw"; // ← ← ← METTI QUI LA TUA!
+const API_KEY = "AIzaSyA-Y0gsXh28vKxYu7Yn7f1FbjdT2CbLEAw";
 
-// Lista di modelli da provare in ordine (fallback automatico)
-// Aggiornata con i modelli effettivamente disponibili per la tua API Key
+// Lista di modelli aggiornata per riflettere le disponibilità correnti
 const MODEL_VARIANTS = [
-  { version: 'v1beta', model: 'gemini-2.5-flash' },        // Modello più recente e veloce
-  { version: 'v1beta', model: 'gemini-flash-latest' },     // Versione latest di flash
-  { version: 'v1beta', model: 'gemini-2.0-flash' },        // Versione 2.0
-  { version: 'v1beta', model: 'gemini-2.5-pro' },          // Versione pro più recente
-  { version: 'v1beta', model: 'gemini-pro-latest' },      // Versione latest di pro
-  { version: 'v1beta', model: 'gemini-2.0-flash-exp' }     // Versione sperimentale
+  { version: 'v1beta', model: 'gemini-2.0-flash' },       // Modello suggerito dal tuo curl
+  { version: 'v1beta', model: 'gemini-1.5-flash' },       // Fallback stabile
+  { version: 'v1beta', model: 'gemini-1.5-pro' }          // Fallback alta qualità
 ];
 
-// Funzione per costruire l'URL dell'API
+// Funzione per costruire l'URL di base (come indicato nel curl)
 function getApiUrl(version, model) {
-  return `https://generativelanguage.googleapis.com/${version}/models/${model}:generateContent?key=${API_KEY}`;
+  return `https://generativelanguage.googleapis.com/${version}/models/${model}:generateContent`;
 }
 
-// Gestione animazione bottone durante il caricamento
 function setButtonLoading(isLoading) {
   const button = document.getElementById("submitBtn");
   if (!button) return;
@@ -37,12 +31,10 @@ function setButtonLoading(isLoading) {
   }
 }
 
-// Funzione per analizzare il testo
 async function analyzeText() {
   const inputText = document.getElementById("inputText").value.trim();
   const targetLanguage = document.getElementById("targetLanguage").value;
   const outputDiv = document.getElementById("outputResult");
-  const submitBtn = document.getElementById("submitBtn");
 
   if (!inputText) {
     outputDiv.textContent = "⚠️ Per favore, inserisci un testo da analizzare.";
@@ -50,32 +42,31 @@ async function analyzeText() {
     return;
   }
 
-  // Disabilita il bottone e mostra stato di caricamento
   setButtonLoading(true);
   outputDiv.textContent = "🔄 Sto analizzando il testo con l'AI...";
   outputDiv.classList.add("visible");
 
-  // 👇 Prompt Engineering: istruzioni chiare e contestualizzate
   const promptCompleto = `Agisci come un professore di lingue esperto. Traduci "${inputText}" in ${targetLanguage}. 
   Fornisci anche:
   - La traduzione corretta.
-  - Una breve definizione o spiegazione grammaticale (es. parte del discorso, genere, tempo verbale).
+  - Una breve definizione o spiegazione grammaticale.
   - Un esempio di utilizzo in una frase contestualizzata in ${targetLanguage}.
   Rispondi in modo chiaro, didattico e conciso.`;
 
-  // Prova diversi modelli in sequenza fino a trovarne uno che funziona
   let lastError = null;
   let success = false;
 
   for (const variant of MODEL_VARIANTS) {
     try {
       const apiUrl = getApiUrl(variant.version, variant.model);
-      console.log(`Tentativo con modello: ${variant.model} (${variant.version})`);
+      console.log(`Tentativo con: ${variant.model}`);
 
+      // Modificato per usare la struttura fetch corrispondente al tuo comando curl
       const response = await fetch(apiUrl, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "x-goog-api-key": API_KEY // Header richiesto da Google AI Studio
         },
         body: JSON.stringify({
           contents: [{
@@ -86,79 +77,47 @@ async function analyzeText() {
 
       const data = await response.json();
 
-      // Debug utile in fase di sviluppo
-      console.log("Risposta API:", data);
-
       if (data.error) {
-        // Se c'è un errore relativo al modello, proviamo il prossimo
         if (data.error.message && (data.error.message.includes("not found") || data.error.message.includes("not supported"))) {
-          lastError = new Error(data.error.message);
-          console.log(`❌ Modello ${variant.model} non disponibile, provo il prossimo...`);
-          continue; // Prova il prossimo modello
+          console.log(`Modello ${variant.model} non supportato, provo il prossimo...`);
+          continue; 
         }
-        // Altrimenti è un errore diverso, lo lanciamo
-        throw new Error(data.error.message || "Errore sconosciuto dall'API");
+        throw new Error(data.error.message || "Errore API");
       }
 
-      if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
-        throw new Error("Risposta API non valida. Controlla la console per i dettagli.");
+      if (data.candidates && data.candidates[0]?.content?.parts[0]?.text) {
+        const aiResponse = data.candidates[0].content.parts[0].text;
+        outputDiv.textContent = aiResponse;
+        outputDiv.classList.add("visible");
+        success = true;
+        break;
       }
-
-      const aiResponse = data.candidates[0].content.parts[0].text;
-
-      outputDiv.textContent = aiResponse;
-      outputDiv.classList.add("visible");
-      success = true;
-      console.log(`✅ Modello funzionante: ${variant.model} (${variant.version})`);
-      break; // Successo! Esci dal loop
     } catch (error) {
-      // Se l'errore non è relativo al modello, non provare altri modelli
-      if (error.message && !error.message.includes("not found") && !error.message.includes("not supported")) {
-        throw error;
-      }
       lastError = error;
-      // Altrimenti continua con il prossimo modello
       continue;
     }
   }
 
-  // Se nessun modello ha funzionato
   if (!success) {
-    throw lastError || new Error("Nessun modello disponibile. Verifica la tua API Key e i modelli disponibili su Google AI Studio.");
+    throw lastError || new Error("Impossibile connettersi ai modelli AI.");
   }
 }
 
-// Gestione errori globale
 async function handleAnalyzeText() {
   try {
     await analyzeText();
   } catch (error) {
-    console.error("Errore completo:", error);
+    console.error("Errore:", error);
     const outputDiv = document.getElementById("outputResult");
-    const submitBtn = document.getElementById("submitBtn");
-    
-    let errorMessage = "❌ Si è verificato un errore: " + error.message;
-    
-    if (error.message.includes("API_KEY") || error.message.includes("key")) {
-      errorMessage += "\n\n💡 Suggerimento: Verifica che la tua API Key sia corretta e attiva su Google AI Studio.";
-    } else if (error.message.includes("quota") || error.message.includes("limit")) {
-      errorMessage += "\n\n💡 Suggerimento: Potresti aver superato il limite di richieste. Riprova più tardi.";
-    } else if (error.message.includes("not found") || error.message.includes("not supported")) {
-      errorMessage += "\n\n💡 Suggerimento: Nessun modello disponibile con la tua API Key. Verifica su Google AI Studio quali modelli hai accesso.";
-    }
-    
-    outputDiv.textContent = errorMessage;
+    outputDiv.textContent = "❌ Errore: " + error.message;
     outputDiv.classList.add("visible");
   } finally {
-    // Riabilita il bottone
     setButtonLoading(false);
   }
 }
 
-// Event listener per il bottone
 document.getElementById("submitBtn").addEventListener("click", handleAnalyzeText);
 
-// Supporto per Ctrl+Enter o Shift+Enter nella textarea
 document.getElementById("inputText").addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.shiftKey) && e.key === "Enter") {
     e.preventDefault();
@@ -166,14 +125,11 @@ document.getElementById("inputText").addEventListener("keydown", (e) => {
   }
 });
 
-// Contatore caratteri
 const inputText = document.getElementById("inputText");
 const charCounter = document.querySelector(".char-counter");
 
 if (inputText && charCounter) {
   inputText.addEventListener("input", () => {
-    const count = inputText.value.length;
-    charCounter.textContent = `${count} caratteri`;
+    charCounter.textContent = `${inputText.value.length} caratteri`;
   });
 }
-
